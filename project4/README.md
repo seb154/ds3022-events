@@ -26,11 +26,24 @@ _(replace: a diagram (an image in docs/ or a text diagram) of reader files → b
 | P2 user, newest first | access | `USER#mrt4k` | `2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a` | Query, `ScanIndexForward=False`, `Limit=N` |
 | P3 one event | access | `EVENT#A01-23-20261201081523-7f3a` | `EVENT` | GetItem |
 
-Each even is stored as three items, this is the P1 event.
+Each event is stored as three items, one per access pattern. This is the P1 item:
 
-Example Item: {"pk": "BLD#A01#2026-12-01", "sk": "2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a",
+```json
+{"pk": "BLD#A01#2026-12-01", "sk": "2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a",
  "event_id": "A01-23-20261201081523-7f3a", "building_code": "A01", "building_door_id": "23",
  "user_identity": "mrt4k", "access_time": "2026-12-01T08:15:23Z", "result": "granted"}
+```
+
+Design Table: One table with a key pair pk (partition) and sk (sort). 
+Each event is written as three items, one per question.
+
+Example event: mrt4k, building A01, door 23, 2026-12-01T08:15:23Z, id A01-23-20261201081523-7f3a
+
+  P1  pk = BLD#A01#2026-12-01                 sk = 2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a   Query, oldest first
+  P2  pk = USER#mrt4k                         sk = 2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a   Query, ScanIndexForward=False, Limit=N
+  P3  pk = EVENT#A01-23-20261201081523-7f3a   sk = EVENT                                             GetItem
+
+The sort key is time#event_id. The #event_id makes the key unique. The same event always gets the same keys.
 
 ## Design decisions
 
