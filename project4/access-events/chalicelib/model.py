@@ -1,38 +1,35 @@
-"""Your key design: how one event becomes DynamoDB item(s), and the keys each route queries.
+"""Key design (given code, 30 Nov): one table, three items per event. Using your own keys? Keep your model.py.
 
-The three access patterns (BRIEF.md) must each be answered by a Query or a GetItem,
-never a Scan:
-  P1  every access to building B on UTC day D, oldest first
-  P2  the latest N accesses of user U, newest first
-  P3  one event by its event_id
-
-Design Table: One table with a key pair pk (partition) and sk (sort). 
-Each event is written as three items, one per question.
-
-Example event: mrt4k, building A01, door 23, 2026-12-01T08:15:23Z, id A01-23-20261201081523-7f3a
-
-  P1  pk = BLD#A01#2026-12-01                 sk = 2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a   Query, oldest first
-  P2  pk = USER#mrt4k                         sk = 2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a   Query, ScanIndexForward=False, Limit=N
-  P3  pk = EVENT#A01-23-20261201081523-7f3a   sk = EVENT                                             GetItem
-
-The sort key is time#event_id. The #event_id makes the key unique. The same event always gets the same keys.
+P1 building + day, time order  ->  PK = BLDG#<code>#<YYYY-MM-DD>   SK = <access_time>#<event_id>
+P2 user, newest first          ->  PK = USER#<user>                SK = <access_time>#<event_id>
+P3 one event by id             ->  PK = EVENT#<event_id>           SK = EVENT
 """
 FIELDS = ["event_id", "building_code", "building_door_id", "user_identity", "access_time", "result"]
 
 
+def building_pk(code, date):
+    return f"BLDG#{code}#{date}"
+
+
+def user_pk(user):
+    return f"USER#{user}"
+
+
+def event_pk(event_id):
+    return f"EVENT#{event_id}"
+
+
 def items_for(event):
-   #There are three items (P1, P2, P3) for each event
-  fields = {f: event[f] for f in FIELDS}
-  day = event["access_time"][:10]
-  time_sk = f"{event['access_time']}#{event['event_id']}"
-  return [
-      {"pk": f"BLD#{event['building_code']}#{day}", "sk": time_sk, **fields},   # P1
-      {"pk": f"USER#{event['user_identity']}", "sk": time_sk, **fields},        # P2
-      {"pk": f"EVENT#{event['event_id']}", "sk": "EVENT", **fields},           # P3
+    """The items to write for one valid, normalised event. Same event -> same keys (idempotent)."""
+    sk = f"{event['access_time']}#{event['event_id']}"
+    date = event["access_time"][:10]
+    return [
+        {"PK": building_pk(event["building_code"], date), "SK": sk, **event},
+        {"PK": user_pk(event["user_identity"]), "SK": sk, **event},
+        {"PK": event_pk(event["event_id"]), "SK": "EVENT", **event},
     ]
-    #raise NotImplementedError("items_for")
 
 
 def public(item):
-    """The event as the API returns it: the six FIELDS only, without your key attributes."""
+    """Strip the keys: return the event as the API contract describes it."""
     return {f: item[f] for f in FIELDS if f in item}
