@@ -70,3 +70,5 @@ _(replace: about 150 words, first person. What did you learn about event-driven 
 ## Acknowledgements
 
 _(replace: everyone who helped you and how (classmates, instructor, online sources), code you reused (for example from s3_lambda/ in this repository), and any AI assistance: what for, and how you checked the result. Write "None" if there is nothing to declare.)_
+
+- reused from s3_lambda/sensor-files/app.py

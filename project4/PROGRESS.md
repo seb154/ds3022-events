@@ -8,8 +8,8 @@ Add to the entry at the end of every class, and whenever you stop working. Short
 - Blocked:
 
 ## Session 2 · Mon 30 Nov
-- Done:
-- Next:
+- Done: Checkpoint A, Checkpoint B
+- Next: Class session 2 (R3–R6, UTC, the f1 duplicate)
 - Blocked:
 
 ## Between sessions · Tue 01 and Wed 02 Dec

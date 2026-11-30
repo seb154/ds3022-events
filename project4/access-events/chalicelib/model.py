@@ -21,9 +21,16 @@ FIELDS = ["event_id", "building_code", "building_door_id", "user_identity", "acc
 
 
 def items_for(event):
-    """TODO A2: the item(s) to write for one valid, normalised event.
-    Writing the same event again must produce exactly the same keys (idempotent)."""
-    raise NotImplementedError("items_for")
+   #There are three items (P1, P2, P3) for each event
+  fields = {f: event[f] for f in FIELDS}
+  day = event["access_time"][:10]
+  time_sk = f"{event['access_time']}#{event['event_id']}"
+  return [
+      {"pk": f"BLD#{event['building_code']}#{day}", "sk": time_sk, **fields},   # P1
+      {"pk": f"USER#{event['user_identity']}", "sk": time_sk, **fields},        # P2
+      {"pk": f"EVENT#{event['event_id']}", "sk": "EVENT", **fields},           # P3
+    ]
+    #raise NotImplementedError("items_for")
 
 
 def public(item):
