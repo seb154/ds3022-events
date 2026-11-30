@@ -13,9 +13,9 @@ Add to the entry at the end of every class, and whenever you stop working. Short
 - Blocked:
 
 ## Between sessions · Tue 01 and Wed 02 Dec
-- Done:
+- Done: Class worksheet S2 (checkpoints C, D, and E)
 - check_project.py live checks OK (n of 15):
-- Next:
+- Next: README and submitting 
 - Blocked:
 
 ## Session 3 · Thu 03 Dec

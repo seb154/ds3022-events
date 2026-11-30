@@ -34,6 +34,7 @@ Each event is stored as three items, one per access pattern. This is the P1 item
  "user_identity": "mrt4k", "access_time": "2026-12-01T08:15:23Z", "result": "granted"}
 ```
 
+```
 Design Table: One table with a key pair pk (partition) and sk (sort). 
 Each event is written as three items, one per question.
 
@@ -44,6 +45,7 @@ Example event: mrt4k, building A01, door 23, 2026-12-01T08:15:23Z, id A01-23-202
   P3  pk = EVENT#A01-23-20261201081523-7f3a   sk = EVENT                                             GetItem
 
 The sort key is time#event_id. The #event_id makes the key unique. The same event always gets the same keys.
+```
 
 ## Design decisions
 
@@ -60,11 +62,11 @@ Answer each in 2-4 sentences, in your own words, with your own numbers.
 
 | Card | Prediction | What I did | Numbers before → after | Explanation |
 |---|---|---|---|---|
-| C1 Same file twice | TODO | TODO | TODO | TODO |
-| C4 Broken config, DLQ, redrive | TODO | TODO | TODO | TODO |
-| TODO (C2, C3, C5 or C6) | TODO | TODO | TODO | TODO |
-
-![Lambda terminal during card C4](docs/TODO.png)
+| C1 Same file twice | Gives the same result| `doors.py normal --files 1`, then doors.py again uploads/J10-10/20261130T153511-b3c2.json| bld J10, 2026-11-30: count 12-->12, /files row 11 -->11, 2 REPORT lines| Both the count and /files stayed the same as the same events give the same keys (the keys are built in items_for in model.py from event_id and access_time), so it overwrites everything and no duplicates appear. |
+| C4 Broken config, DLQ, `redrive` | 3 attempts before the event is in DLQ | Set ACCESS_TABLE to acess in config.json, restarted `local_lambda.py`,`doors.py normal --files 2`, `redrive.py`, fix back to access, restarted, `redrive.py --go` | 2 files: 3 ERROR lines each, GAVE UP --> access-file-dlq; after --go: 2 REPORT ok; DLQ 2 --> 0 | A wrong table name is an infrastructure error, which is why on_file raised. This causes 3 retires and then the DLQ. After fixing,`redrive.py --go` re-sent both files and nothing was lost.  |
+| C3 Bad rows, not JSON | Broken file rejected, no retries. | `doors.py bad` (`s3://ds3022-access-events/uploads/B02-30/20261130T165142-59ab.json`), then `doors.py broken` (`s3://ds3022-access-events/uploads/F06-40/20261130T165201-6544.json `) | rows 13 --> 15; bad file: `partial`, valid 10, rejected 6; broken file: `rejected`, attempt 1 only (no retries)| bad data can't be fixed by retrying, so `on_file` in `app.py` records it in `file_log`, the 10 good events in the bad file were still stored. |
+ 
+![Lambda terminal during card C4](docs/c4_lambda.png)
 
 ## API
 
@@ -72,9 +74,20 @@ _(replace: one example call and a shortened response for each of the five routes
 
 ## Tests
 
-_(replace: how to run them, how many there are, what they cover (one line per test or group), and one test you made fail on purpose to prove it can fail.)_
+How to run: cd access-events, pytest -q. There are 14 tests.
 
-![check_project.py output](docs/TODO.png)
+What the tests cover:
+one per rule R1–R6, with R5 tested twice (a future time, and a missing time zone)
+idempotency
+every route
+broken JSON
+
+The experiment:
+Commented out the 3 R3 lines in validate.py.
+test_rules[change2-R3] failed with AttributeError: 'NoneType' object has no attribute 'startswith', because the door "7" was accepted.
+Restored the lines: 14 passed again.
+
+![check_project.py output](docs/check.png)
 
 ## Reflection
 
