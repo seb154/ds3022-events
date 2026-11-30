@@ -20,13 +20,17 @@ _(replace: a diagram (an image in docs/ or a text diagram) of reader files → b
 
 ## Data model
 
-_(replace: your table(s) and keys. For each access pattern: the partition key value, the sort key value, the operation (Query or GetItem) and one example item. Example layout:)_
-
 | Pattern | Table | Partition key | Sort key | Operation |
 |---|---|---|---|---|
-| P1 building + day | TODO | TODO | TODO | TODO |
-| P2 user, newest first | TODO | TODO | TODO | TODO |
-| P3 one event | TODO | TODO | TODO | TODO |
+| P1 building + day | access | `BLD#A01#2026-12-01` | `2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a` | Query, oldest first |
+| P2 user, newest first | access | `USER#mrt4k` | `2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a` | Query, `ScanIndexForward=False`, `Limit=N` |
+| P3 one event | access | `EVENT#A01-23-20261201081523-7f3a` | `EVENT` | GetItem |
+
+Each even is stored as three items, this is the P1 event.
+
+Example Item: {"pk": "BLD#A01#2026-12-01", "sk": "2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a",
+ "event_id": "A01-23-20261201081523-7f3a", "building_code": "A01", "building_door_id": "23",
+ "user_identity": "mrt4k", "access_time": "2026-12-01T08:15:23Z", "result": "granted"}
 
 ## Design decisions
 

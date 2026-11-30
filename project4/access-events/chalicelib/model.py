@@ -6,8 +6,16 @@ never a Scan:
   P2  the latest N accesses of user U, newest first
   P3  one event by its event_id
 
-Write your design here first (it becomes "Data model" in your README):
-  TODO A1: table(s), partition key and sort key values for P1, P2 and P3
+Design Table: One table with a key pair pk (partition) and sk (sort). 
+Each event is written as three items, one per question.
+
+Example event: mrt4k, building A01, door 23, 2026-12-01T08:15:23Z, id A01-23-20261201081523-7f3a
+
+  P1  pk = BLD#A01#2026-12-01                 sk = 2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a   Query, oldest first
+  P2  pk = USER#mrt4k                         sk = 2026-12-01T08:15:23Z#A01-23-20261201081523-7f3a   Query, ScanIndexForward=False, Limit=N
+  P3  pk = EVENT#A01-23-20261201081523-7f3a   sk = EVENT                                             GetItem
+
+The sort key is time#event_id. The #event_id makes the key unique. The same event always gets the same keys.
 """
 FIELDS = ["event_id", "building_code", "building_door_id", "user_identity", "access_time", "result"]
 
