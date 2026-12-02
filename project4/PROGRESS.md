@@ -12,13 +12,17 @@ Add to the entry at the end of every class, and whenever you stop working. Short
 - Next: Class session 2 (R3–R6, UTC, the f1 duplicate)
 - Blocked:
 
-## Between sessions · Tue 01 and Wed 02 Dec
+## Between sessions · Tue 01 
 - Done: Class worksheet S2 (checkpoints C, D, and E)
 - check_project.py live checks OK (n of 15):
 - Next: README and submitting 
 - Blocked:
 
+## Between sessions · Wed 02 Dec
+- Done: README.md
+- Next: review and submission 
+
 ## Session 3 · Thu 03 Dec
-- Done:
+- Done: review and submission 
 - Next:
 - Blocked:
