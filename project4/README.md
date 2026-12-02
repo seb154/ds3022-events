@@ -1,6 +1,6 @@
-# Title: Event-Driven Computing
+# Event-Driven Computing
 
-**Author:** Seble 
+**Author:** Seble Bedassa
 **DS 3022 Data Project 4, Fall 2026**
 
 ## How to run
