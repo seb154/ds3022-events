@@ -64,7 +64,7 @@ C2, C3, C5 and C6 are optional extra rows (no extra points; they help design dec
 
 | # | Requirement | Pts | Evidence to look for | Self | Score |
 |---|---|---:|---|:--:|:--:|
-| 3.1 | **Tests pass**: `pytest -q` in `access-events`, 14 passed | 4 | `pytest` | | |
+| 3.1 | **Tests pass**: `pytest -q` in `access-events`, 14 passed | 4 | `pytest` |Y| |
 | 3.2 | **A test that fails on purpose**: which lines you changed, which test failed and its message, and that you restored it | 4 | README Tests section |Y| |
 | 3.3 | **Check screenshot**: the `check_project.py` output in `docs/`, linked in the README | 2 | `docs/`, README |Y| |
 
